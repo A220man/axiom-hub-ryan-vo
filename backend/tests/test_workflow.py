@@ -81,6 +81,43 @@ export function Button({ children }) {
             "source_path": "/nonexistent/path/that/does/not/exist",
         }, headers=auth_headers)
         assert response.status_code == 400
+    @pytest.mark.asyncio
+    async def test_analyze_design_system_with_no_css_files(
+        self, client: AsyncClient, auth_headers: dict, db_session: AsyncSession
+    ):
+        """Test that analyzing a design system with no CSS files succeeds with empty tokens."""
+        import tempfile
+        import os
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # Create a directory with no CSS files - just an empty README
+            readme_file = os.path.join(tmpdir, 'README.md')
+            with open(readme_file, 'w') as f:
+                f.write('# Test Project\n\nNo design tokens here.')
+
+            # Create a non-CSS file
+            txt_file = os.path.join(tmpdir, 'notes.txt')
+            with open(txt_file, 'w') as f:
+                f.write('Just some notes.')
+
+            response = await client.post(
+                '/api/v1/analyze/design-system',
+                json={'name': 'No CSS Analysis', 'source_path': tmpdir},
+                headers=auth_headers,
+            )
+            # Should succeed even with no CSS files
+            assert response.status_code == 201
+            data = response.json()
+            # Analysis should succeed even with no CSS files
+            assert data['type_scale'] != {}
+            assert 'font_scale' in data or 'base' in data.get('type_scale', {})
+            # color_palette may have defaults
+            assert 'color_palette' in data
+            # spacing may have defaults
+            assert 'spacing' in data
+            # Component patterns may still be extracted from other file types
+            assert 'component_patterns' in data
+
 
     @pytest.mark.asyncio
     async def test_list_analyses(self, client: AsyncClient, auth_headers: dict, db_session: AsyncSession):
