@@ -1,10 +1,12 @@
 """Database Configuration and Session Management."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import settings
+import re
 
 
 class Base(DeclarativeBase):
@@ -27,6 +29,14 @@ async_session_maker = async_sessionmaker(
 
 async def init_db() -> None:
     """Initialize database tables."""
+    # Ensure data directory exists for SQLite databases
+    if settings.DATABASE_URL and str(settings.DATABASE_URL).startswith("sqlite"):
+        import re
+        match = re.match(r"sqlite\+[^:]+:///(.+)", str(settings.DATABASE_URL))
+        if match:
+            db_path = match.group(1)
+            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
