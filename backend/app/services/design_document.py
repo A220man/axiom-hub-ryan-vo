@@ -146,7 +146,7 @@ class DesignDocumentGenerator:
         lines.append("")
         lines.append("| Token | Size |")
         lines.append("|-------|------|")
-        for token, size in scale.items():
+        for token, size in sorted(scale.items(), key=lambda x: self._typography_sort_key(x[0])):
             lines.append(f"| `{token}` | `{size}` |")
         lines.append("")
 
@@ -198,6 +198,36 @@ class DesignDocumentGenerator:
         try:
             return (0, int(token))
         except ValueError:
+            return (1, token)
+
+    def _typography_sort_key(self, token: str) -> tuple:
+        """Sort typography scale tokens in standard scale order.
+
+        Handles tokens like: xs, sm, base, lg, xl, 2xl, 3xl, 4xl, 5xl
+        Numeric tokens sort first by their numeric value, then alphabetically.
+        """
+        # Map of known typography scale tokens to their order
+        scale_order = {
+            "xs": 1,
+            "sm": 2,
+            "base": 3,
+            "lg": 4,
+            "xl": 5,
+            "2xl": 6,
+            "3xl": 7,
+            "4xl": 8,
+            "5xl": 9,
+        }
+        
+        # Try to match known tokens
+        if token in scale_order:
+            return (0, scale_order[token])
+        
+        # Try to parse as integer (for custom tokens)
+        try:
+            return (0, int(token))
+        except ValueError:
+            # Unknown tokens sort after known ones, alphabetically
             return (1, token)
 
     def _generate_component_patterns(self) -> str:
