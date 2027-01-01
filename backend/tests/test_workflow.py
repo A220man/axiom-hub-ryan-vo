@@ -420,4 +420,41 @@ class TestDesignCritiqueWorkflow:
         for f in cramped:
             assert f["severity"] == "error"
 
+
+
+    @pytest.mark.asyncio
+    async def test_typography_sort_key_correctness(self):
+        """Test that _typography_sort_key sorts tokens in correct standard scale order."""
+        from app.services.design_document import DesignDocumentGenerator
+        
+        analysis = {"type_scale": {"scale": {"xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.125rem", "xl": "1.5rem"}}}
+        generator = DesignDocumentGenerator(analysis)
+        sort_key = generator._typography_sort_key
+        
+        # Known typography scale tokens should sort in standard scale order
+        # xs < sm < base < lg < xl < 2xl < 3xl < 4xl < 5xl
+        assert sort_key("xs") < sort_key("sm"), "xs should sort before sm"
+        assert sort_key("sm") < sort_key("base"), "sm should sort before base"
+        assert sort_key("base") < sort_key("lg"), "base should sort before lg"
+        assert sort_key("lg") < sort_key("xl"), "lg should sort before xl"
+        assert sort_key("xl") < sort_key("2xl"), "xl should sort before 2xl"
+        assert sort_key("2xl") < sort_key("3xl"), "2xl should sort before 3xl"
+        assert sort_key("3xl") < sort_key("4xl"), "3xl should sort before 4xl"
+        assert sort_key("4xl") < sort_key("5xl"), "4xl should sort before 5xl"
+        
+        # Unknown tokens should sort after known ones
+        assert sort_key("unknown") > sort_key("xs"), "unknown should sort after known"
+        assert sort_key("random") > sort_key("xs"), "random should sort after known"
+        
+        # All known tokens should sort before unknown ones
+        known_tokens = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl"]
+        for token in known_tokens:
+            assert sort_key(token) < sort_key("unknown"), f"{token} should sort before unknown"
+        
+        # Unknown tokens should sort alphabetically among themselves
+        assert sort_key("aaa") < sort_key("zzz"), "aaa should sort before zzz alphabetically"
+        
+        # Numeric/custom tokens should sort after known typography scale tokens
+        assert sort_key("base") < sort_key("123"), "base should sort before numeric"
+        assert sort_key("xs") < sort_key("999"), "xs should sort before numeric"
 from sqlalchemy import select
