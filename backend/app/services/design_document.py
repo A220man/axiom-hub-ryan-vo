@@ -188,7 +188,7 @@ class DesignDocumentGenerator:
         lines.append("")
         lines.append("| Token | Value |")
         lines.append("|-------|-------|")
-        for token, value in sorted(scale.items(), key=lambda x: self._spacing_sort_key(x[0])):
+        for token, value in sorted(scale.items(), key=lambda x: self._typography_sort_key(x[0])):
             lines.append(f"| `{token}` | `{value}` |")
         lines.append("")
         return "\n".join(lines)
@@ -320,7 +320,7 @@ class DesignDocumentGenerator:
         if scale:
             lines.append("### Spacing Tokens")
             lines.append("")
-            for token, value in sorted(scale.items(), key=lambda x: self._spacing_sort_key(x[0])):
+            for token, value in sorted(scale.items(), key=lambda x: self._typography_sort_key(x[0])):
                 lines.append(f"- `--spacing-{token}`: `{value}`")
             lines.append("")
 
@@ -330,7 +330,7 @@ class DesignDocumentGenerator:
         if scale:
             lines.append("### Typography Tokens")
             lines.append("")
-            for token, value in sorted(scale.items(), key=lambda x: self._spacing_sort_key(x[0])):
+            for token, value in sorted(scale.items(), key=lambda x: self._typography_sort_key(x[0])):
                 lines.append(f"`--font-size-{token}`: `{value}`")
             lines.append("")
 
